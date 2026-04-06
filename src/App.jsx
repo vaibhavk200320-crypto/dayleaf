@@ -27,7 +27,11 @@ export default function App() {
 
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [showSidebar, setShowSidebar] = useState(false)
-  const [isPremium, setIsPremium] = useState(() => localStorage.getItem('premium') === 'true')
+  const [isPremium, setIsPremium] = useState(() => {
+    const expiry = localStorage.getItem('premiumExpiry')
+    if (!expiry) return localStorage.getItem('premium') === 'true' // Fallback for old system
+    return Date.now() < Number(expiry)
+  })
   const [pendingCompleting, setPendingCompleting] = useState(new Set())
   const [undoToast, setUndoToast] = useState(null)
 
@@ -35,12 +39,24 @@ export default function App() {
   const lastFreeFont = useRef('playfair')
   const undoTimeoutRef = useRef(null)
 
-  // When premium changes, persist it
+  // Check expiry on app load
   useEffect(() => {
-    if (isPremium) {
-      localStorage.setItem('premium', 'true')
+    const expiry = localStorage.getItem('premiumExpiry')
+    const hasOldPremium = localStorage.getItem('premium') === 'true'
+
+    if (expiry) {
+      if (Date.now() < Number(expiry)) {
+        setIsPremium(true)
+      } else {
+        setIsPremium(false)
+        localStorage.removeItem('premium')
+        localStorage.removeItem('premiumExpiry')
+      }
+    } else if (hasOldPremium) {
+      // Legacy support: if they have the old flag but no expiry, let's keep them premium for now
+      setIsPremium(true)
     }
-  }, [isPremium])
+  }, [])
 
   // Keep track of the last free selections to revert back if canceled
   useEffect(() => {
@@ -84,8 +100,13 @@ export default function App() {
       description: "Premium Access",
 
       handler: function () {
-        setIsPremium(true)
+        const duration = plan === "monthly" ? 30 : 365
+        const expiry = Date.now() + (duration * 24 * 60 * 60 * 1000)
+
+        localStorage.setItem('premiumExpiry', expiry.toString())
         localStorage.setItem('premium', 'true')
+
+        setIsPremium(true)
         setShowUpgradeModal(false)
         alert("Premium unlocked ✨")
       }
