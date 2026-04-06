@@ -24,7 +24,10 @@ export default function TaskRow({ task, isMain, size = 'large', onToggle, dissol
           )}
         </div>
       </div>
-      <span className={`${size === 'large' ? 'text-xl sm:text-2xl font-medium tracking-tight font-serif italic' : 'text-base sm:text-lg font-serif italic'} text-ink flex-1`}>
+      <span
+        className={`${size === 'large' ? 'text-xl sm:text-2xl font-medium tracking-tight font-serif italic' : 'text-base sm:text-lg font-serif italic'} text-ink flex-1`}
+        style={{ wordBreak: 'break-word', overflowWrap: 'anywhere', maxWidth: '100%' }}
+      >
         {task.text}
       </span>
     </div>

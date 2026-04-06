@@ -286,3 +286,19 @@ h1, h2, h3 {
   transform: translateZ(0);
   will-change: transform;
 }
+
+/* UI feedback for character limits */
+.limit-reached {
+  color: #ef4444 !important; /* Soft warning red */
+  font-weight: 600;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.shake {
+  animation: shake 0.2s cubic-bezier(.36,.07,.19,.97) both;
+}

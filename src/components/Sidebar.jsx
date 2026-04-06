@@ -31,7 +31,7 @@ function MarkdownBlock({ text }) {
   )
 }
 
-export default function Sidebar({ isOpen, onClose, themes, activeTheme, setActiveTheme, fonts, activeFont, setActiveFont, completedTasks = [], onToggleTask, onPremiumSelect }) {
+export default function Sidebar({ isOpen, onClose, themes, activeTheme, setActiveTheme, fonts, activeFont, setActiveFont, isPremium, completedTasks = [], onToggleTask, onPremiumSelect }) {
   const [view, setView] = useState('main')
   const themeList = Object.values(themes)
   const fontList = Object.values(fonts)
@@ -58,7 +58,21 @@ export default function Sidebar({ isOpen, onClose, themes, activeTheme, setActiv
         style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-ink)' }}
       >
         <div className="flex justify-between items-center mb-10">
-          <h2 className="text-2xl font-serif italic">Settings</h2>
+          <div className="flex items-center gap-3">
+            <h2 className="text-2xl font-serif italic">Settings</h2>
+            {isPremium && (
+              <span
+                className="text-[10px] uppercase tracking-widest font-bold px-2 py-1 rounded-full"
+                style={{
+                  background: 'linear-gradient(135deg, #f6d365, #fda085)',
+                  color: '#5a3600',
+                  boxShadow: '0 0 10px rgba(253, 160, 133, 0.45)'
+                }}
+              >
+                ✨ Pro
+              </span>
+            )}
+          </div>
           <button 
             onClick={handleClose}
             className="w-10 h-10 flex flex-col justify-center items-center gap-[4px] opacity-60 hover:opacity-100 transition-opacity bg-ink/5 rounded-full"
@@ -111,6 +125,38 @@ export default function Sidebar({ isOpen, onClose, themes, activeTheme, setActiv
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {isPremium ? (
+                <div
+                  className="mt-8 w-full rounded-2xl p-6"
+                  style={{
+                    background: 'linear-gradient(135deg, #f6d365 0%, #fda085 100%)',
+                    color: '#4a2800',
+                    boxShadow: '0 8px 32px rgba(253, 160, 133, 0.45), 0 2px 8px rgba(246, 211, 101, 0.3)'
+                  }}
+                >
+                  <div className="text-3xl mb-3">👑</div>
+                  <p className="text-[11px] uppercase tracking-widest font-bold mb-1" style={{ opacity: 0.7 }}>Premium Member</p>
+                  <p className="text-xl font-serif italic font-bold mb-2">You're Premium</p>
+                  <div style={{ height: '1px', background: 'rgba(74,40,0,0.15)', margin: '10px 0' }} />
+                  <p className="text-sm font-medium leading-relaxed mb-3">All themes, fonts &amp; features unlocked.</p>
+                  <p className="text-xs font-bold tracking-wide">Thank you for your support 🙏</p>
+                </div>
+              ) : (
+                <div
+                  onClick={onPremiumSelect}
+                  className="mt-8 w-full rounded-2xl p-5 cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                  style={{
+                    background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-ink) 90%, transparent), color-mix(in srgb, var(--color-ink) 70%, transparent))',
+                    color: 'var(--color-paper)'
+                  }}
+                >
+                  <p className="text-xs uppercase tracking-widest font-bold opacity-60 mb-1">✨ Upgrade</p>
+                  <p className="text-lg font-serif italic mb-1">Go Premium</p>
+                  <p className="text-xs opacity-70 leading-relaxed">Unlock all themes, fonts &amp; more.</p>
+                  <p className="text-[10px] uppercase tracking-widest font-bold mt-3 opacity-50">Premium unlock applies to this device</p>
                 </div>
               )}
 

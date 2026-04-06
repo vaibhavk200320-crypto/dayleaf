@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-export default function UpgradeModal({ isOpen, onClose, onUnlock, themes, activeTheme, setActiveTheme }) {
+export default function UpgradeModal({ isOpen, onClose, onUnlock, onRestore, themes, activeTheme, setActiveTheme }) {
   const [selectedPlan, setSelectedPlan] = useState('yearly')
 
   if (!isOpen) return null
@@ -98,7 +98,7 @@ export default function UpgradeModal({ isOpen, onClose, onUnlock, themes, active
         </div>
 
         <button 
-          onClick={onUnlock}
+          onClick={() => onUnlock(selectedPlan)}
           className="w-full py-4 rounded-full text-lg font-medium transition-transform hover:scale-[1.02] active:scale-[0.98]"
           style={{ backgroundColor: 'var(--color-ink)', color: 'var(--color-paper)' }}
         >
@@ -110,13 +110,7 @@ export default function UpgradeModal({ isOpen, onClose, onUnlock, themes, active
             Continue with free basic
           </button>
           <button 
-            onClick={() => {
-              if (localStorage.getItem('premium') === 'true') {
-                onUnlock()
-              } else {
-                alert('No premium purchase found on this device.')
-              }
-            }} 
+            onClick={onRestore}
             className="text-[10px] opacity-40 hover:opacity-80 transition-opacity underline underline-offset-2 uppercase tracking-widest font-semibold"
           >
             Restore purchase
@@ -124,7 +118,7 @@ export default function UpgradeModal({ isOpen, onClose, onUnlock, themes, active
         </p>
 
         <p className="text-center mt-6">
-          <span className="text-[10px] uppercase tracking-widest opacity-30 font-bold" style={{ color: 'var(--color-ink)' }}>Premium unlock applies to this device only</span>
+          <span className="text-[10px] uppercase tracking-widest opacity-30 font-bold" style={{ color: 'var(--color-ink)' }}>Premium unlock applies to this device</span>
         </p>
       </div>
     </div>
