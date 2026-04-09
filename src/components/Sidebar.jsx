@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import privacyText from '../../Privacy Policy.md?raw'
 import termsText from '../../Terms of Service.md?raw'
+import { useAuth } from '../context/AuthContext'
 
 function MarkdownBlock({ text }) {
   const lines = text.split('\n')
@@ -31,8 +32,9 @@ function MarkdownBlock({ text }) {
   )
 }
 
-export default function Sidebar({ isOpen, onClose, themes, activeTheme, setActiveTheme, fonts, activeFont, setActiveFont, isPremium, completedTasks = [], onToggleTask, onPremiumSelect }) {
+export default function Sidebar({ isOpen, onClose, themes, activeTheme, setActiveTheme, fonts, activeFont, setActiveFont, isPremium, completedTasks = [], onToggleTask, onPremiumSelect, onLoginSelect }) {
   const [view, setView] = useState('main')
+  const { currentUser, logout } = useAuth() || {}
   const themeList = Object.values(themes)
   const fontList = Object.values(fonts)
 
@@ -94,6 +96,24 @@ export default function Sidebar({ isOpen, onClose, themes, activeTheme, setActiv
                   <span className="font-medium text-lg flex items-center gap-3"><span className="text-xl italic font-serif" style={{ fontFamily: 'Times New Roman' }}>Aa</span> Fonts</span>
                   <span className="opacity-40 text-lg">→</span>
                 </button>
+              </div>
+
+              <div className="space-y-1 mb-6 border-b pb-6" style={{ borderColor: 'var(--color-accent)' }}>
+                <p className="text-[10px] uppercase tracking-widest font-bold opacity-40 px-4 mb-3" style={{ color: 'var(--color-ink)' }}>Account</p>
+                {currentUser ? (
+                  <>
+                    <div className="px-4 py-2 opacity-60 text-sm truncate" style={{ color: 'var(--color-ink)' }}>
+                      {currentUser.email}
+                    </div>
+                    <button onClick={() => logout()} className="w-full flex justify-between px-4 py-3 rounded-lg transition-all hover:bg-ink/5 items-center">
+                      <span className="text-sm font-medium" style={{ color: 'var(--color-secondary)' }}>Log Out</span>
+                    </button>
+                  </>
+                ) : (
+                  <button onClick={() => { onLoginSelect(); }} className="w-full flex justify-between px-4 py-3 rounded-lg transition-all hover:bg-ink/5 items-center">
+                    <span className="text-sm font-medium" style={{ color: 'var(--color-secondary)' }}>Sign In / Sign Up</span>
+                  </button>
+                )}
               </div>
 
               <div className="space-y-1">

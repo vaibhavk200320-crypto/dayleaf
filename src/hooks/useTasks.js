@@ -15,11 +15,19 @@ import { useState, useEffect } from 'react'
  */
 export default function useTasks() {
   const [mainTasks, setMainTasks] = useState(() => {
+    const today = new Date().toDateString()
+    const savedDate = localStorage.getItem('paperflow_date')
+    if (savedDate && savedDate !== today) return []
+    
     const saved = localStorage.getItem('mainTasks')
     return saved ? JSON.parse(saved) : []
   })
 
   const [smallTasks, setSmallTasks] = useState(() => {
+    const today = new Date().toDateString()
+    const savedDate = localStorage.getItem('paperflow_date')
+    if (savedDate && savedDate !== today) return []
+
     const saved = localStorage.getItem('smallTasks')
     return saved ? JSON.parse(saved) : []
   })
@@ -33,8 +41,6 @@ export default function useTasks() {
     const savedDate = localStorage.getItem('paperflow_date')
 
     if (savedDate && savedDate !== today) {
-      setMainTasks([])
-      setSmallTasks([])
       localStorage.setItem('mainTasks', JSON.stringify([]))
       localStorage.setItem('smallTasks', JSON.stringify([]))
     }

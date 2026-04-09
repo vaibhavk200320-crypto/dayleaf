@@ -6,6 +6,11 @@ import TaskRow from './components/TaskRow'
 
 import Sidebar from './components/Sidebar'
 import UpgradeModal from './components/UpgradeModal'
+import AuthModal from './components/AuthModal'
+
+import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { db } from '../firebase'
+import { useAuth } from './context/AuthContext'
 
 /**
  * App — The main Dayleaf layout.
@@ -14,6 +19,7 @@ const MAX_MAIN = 100
 const MAX_SMALL = 60
 
 export default function App() {
+  const { currentUser } = useAuth() || {}
   const {
     mainTasks, smallTasks,
     mainInput, smallInput,
@@ -26,12 +32,10 @@ export default function App() {
   const { activeFont, setActiveFont, fonts: fontList } = useFont()
 
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [showAuthModal, setShowAuthModal] = useState(false)
   const [showSidebar, setShowSidebar] = useState(false)
-  const [isPremium, setIsPremium] = useState(() => {
-    const expiry = localStorage.getItem('premiumExpiry')
-    if (!expiry) return localStorage.getItem('premium') === 'true' // Fallback for old system
-    return Date.now() < Number(expiry)
-  })
+  const [isLoadingPremium, setIsLoadingPremium] = useState(true)
+  const [isPremium, setIsPremium] = useState(false)
   const [pendingCompleting, setPendingCompleting] = useState(new Set())
   const [undoToast, setUndoToast] = useState(null)
 
@@ -39,24 +43,42 @@ export default function App() {
   const lastFreeFont = useRef('playfair')
   const undoTimeoutRef = useRef(null)
 
-  // Check expiry on app load
+  // Sync premium status strictly from Firestore
   useEffect(() => {
-    const expiry = localStorage.getItem('premiumExpiry')
-    const hasOldPremium = localStorage.getItem('premium') === 'true'
-
-    if (expiry) {
-      if (Date.now() < Number(expiry)) {
-        setIsPremium(true)
-      } else {
-        setIsPremium(false)
-        localStorage.removeItem('premium')
-        localStorage.removeItem('premiumExpiry')
+    async function syncPremiumStatus() {
+      if (!currentUser) {
+        setIsPremium(false);
+        setIsLoadingPremium(false);
+        return;
       }
-    } else if (hasOldPremium) {
-      // Legacy support: if they have the old flag but no expiry, let's keep them premium for now
-      setIsPremium(true)
+
+      setIsLoadingPremium(true);
+      try {
+        const userRef = doc(db, 'users', currentUser.uid);
+        const snap = await getDoc(userRef);
+
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.premium && data.premiumExpiry && Number(data.premiumExpiry) > Date.now()) {
+            setIsPremium(true);
+          } else {
+            setIsPremium(false);
+            if (data.premiumExpiry || data.premium === true) {
+               // Optional cleanup for expired premium
+               await setDoc(userRef, { premium: false }, { merge: true }).catch(() => {});
+            }
+          }
+        } else {
+          setIsPremium(false);
+        }
+      } catch (err) {
+        console.error("Error syncing premium status:", err);
+        setIsPremium(false);
+      }
+      setIsLoadingPremium(false);
     }
-  }, [])
+    syncPremiumStatus();
+  }, [currentUser])
 
   // Keep track of the last free selections to revert back if canceled
   useEffect(() => {
@@ -71,21 +93,23 @@ export default function App() {
     }
   }, [activeFont, fontList])
 
+  // Revert to free theme/font if premium access is lost (logout or expired)
+  useEffect(() => {
+    if (!isLoadingPremium && !isPremium) {
+      if (themeList[activeTheme] && themeList[activeTheme].isPremium) {
+        setActiveTheme('classic')
+      }
+      if (fontList[activeFont] && fontList[activeFont].isPremium) {
+        setActiveFont('playfair')
+      }
+    }
+  }, [isLoadingPremium, isPremium, activeTheme, activeFont, themeList, fontList, setActiveTheme, setActiveFont])
+
   function handleCancelUpgrade() {
     setShowUpgradeModal(false)
     if (!isPremium) {
       setActiveTheme(lastFreeTheme.current)
       setActiveFont(lastFreeFont.current)
-    }
-  }
-
-  function handleRestore() {
-    if (localStorage.getItem('premium') === 'true') {
-      setIsPremium(true)
-      setShowUpgradeModal(false)
-      alert('Premium restored ✨')
-    } else {
-      alert('No premium purchase found on this device.')
     }
   }
 
@@ -99,16 +123,33 @@ export default function App() {
       name: "Dayleaf",
       description: "Premium Access",
 
-      handler: function () {
-        const duration = plan === "monthly" ? 30 : 365
-        const expiry = Date.now() + (duration * 24 * 60 * 60 * 1000)
+      handler: async function (response) {
+        if (!currentUser) return;
+        
+        try {
+          await fetch("/api/verify-payment", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              payment_id: response.razorpay_payment_id,
+              order_id: response.razorpay_order_id,
+              signature: response.razorpay_signature,
+              uid: currentUser.uid,
+              plan: plan
+            })
+          });
 
-        localStorage.setItem('premiumExpiry', expiry.toString())
-        localStorage.setItem('premium', 'true')
-
-        setIsPremium(true)
-        setShowUpgradeModal(false)
-        alert("Premium unlocked ✨")
+          // Verification succeeded, UI responds immediately.
+          // True sync will happen automatically on next reload.
+          setIsPremium(true)
+          setShowUpgradeModal(false)
+          alert("Premium unlocked ✨")
+        } catch (err) {
+          console.error("Failed to verify premium payment", err);
+          alert("Payment verification failed. Please contact support.")
+        }
       }
     }
 
@@ -166,6 +207,14 @@ export default function App() {
   const totalCompleted = completedMain.length + completedSmall.length
   const totalTasks = mainTasks.length + smallTasks.length
   const allDone = totalTasks > 0 && totalCompleted === totalTasks
+
+  if (isLoadingPremium) {
+    return (
+      <div className="min-h-screen w-full flex items-center justify-center italic font-serif text-secondary animate-pulse" style={{ backgroundColor: 'var(--color-paper)' }}>
+        Loading...
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen w-full relative">
@@ -227,7 +276,7 @@ export default function App() {
             ))}
           </div>
 
-          {mainTasks.length < 3 && (
+          {mainTasks.length < 3 ? (
             <form onSubmit={addMainTask} className="w-full mt-2">
               <div className={`w-full bg-ink rounded-xl px-4 sm:px-5 py-3 sm:py-4 flex items-center shadow-inner transition-colors duration-400 ${mainInput.length >= MAX_MAIN ? 'shake' : ''}`}>
                 <textarea
@@ -254,6 +303,10 @@ export default function App() {
                 </div>
               </div>
             </form>
+          ) : (
+            <p className="w-full text-center py-4 text-sm italic opacity-40 font-serif" style={{ color: 'var(--color-ink)' }}>
+              You’ve reached your focus limit for today.
+            </p>
           )}
         </section>
 
@@ -277,7 +330,7 @@ export default function App() {
             ))}
           </div>
 
-          {smallTasks.length < 5 && (
+          {smallTasks.length < 5 ? (
             <form onSubmit={addSmallTask} className="w-full mt-2">
               <div className={`w-full bg-ink rounded-xl px-4 sm:px-5 py-3 sm:py-4 flex items-center shadow-inner transition-colors duration-400 ${smallInput.length >= MAX_SMALL ? 'shake' : ''}`}>
                 <textarea
@@ -303,6 +356,10 @@ export default function App() {
                 </div>
               </div>
             </form>
+          ) : (
+            <p className="w-full text-center py-4 text-sm italic opacity-40 font-serif" style={{ color: 'var(--color-ink)' }}>
+              You’ve reached your focus limit for today.
+            </p>
           )}
         </section>
 
@@ -346,16 +403,26 @@ export default function App() {
         onPremiumSelect={() => {
           if (!isPremium) setShowUpgradeModal(true)
         }}
+        onLoginSelect={() => setShowAuthModal(true)}
       />
 
       <UpgradeModal
         isOpen={showUpgradeModal}
         onClose={handleCancelUpgrade}
         onUnlock={handlePayment}
-        onRestore={handleRestore}
         themes={themeList}
         activeTheme={activeTheme}
         setActiveTheme={setActiveTheme}
+        currentUser={currentUser}
+        onLoginRequest={() => {
+          setShowUpgradeModal(false)
+          setShowAuthModal(true)
+        }}
+      />
+
+      <AuthModal 
+        isOpen={showAuthModal} 
+        onClose={() => setShowAuthModal(false)} 
       />
 
       {undoToast && (

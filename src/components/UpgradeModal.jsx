@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 
-export default function UpgradeModal({ isOpen, onClose, onUnlock, onRestore, themes, activeTheme, setActiveTheme }) {
+export default function UpgradeModal({ isOpen, onClose, onUnlock, themes, activeTheme, setActiveTheme, currentUser, onLoginRequest }) {
   const [selectedPlan, setSelectedPlan] = useState('yearly')
 
   if (!isOpen) return null
@@ -97,23 +97,27 @@ export default function UpgradeModal({ isOpen, onClose, onUnlock, onRestore, the
           </div>
         </div>
 
-        <button 
-          onClick={() => onUnlock(selectedPlan)}
-          className="w-full py-4 rounded-full text-lg font-medium transition-transform hover:scale-[1.02] active:scale-[0.98]"
-          style={{ backgroundColor: 'var(--color-ink)', color: 'var(--color-paper)' }}
-        >
-          Unlock your space
-        </button>
+        {currentUser ? (
+          <button 
+            onClick={() => onUnlock(selectedPlan)}
+            className="w-full py-4 rounded-full text-lg font-medium transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            style={{ backgroundColor: 'var(--color-ink)', color: 'var(--color-paper)' }}
+          >
+            Unlock your space
+          </button>
+        ) : (
+          <button 
+            onClick={onLoginRequest}
+            className="w-full py-4 rounded-full text-lg font-medium transition-transform hover:scale-[1.02] active:scale-[0.98]"
+            style={{ backgroundColor: 'var(--color-ink)', color: 'var(--color-paper)' }}
+          >
+            Sign in to subscribe
+          </button>
+        )}
 
         <p className="text-center mt-5 flex flex-col items-center gap-3">
           <button onClick={onClose} className="text-xs opacity-50 hover:opacity-100 uppercase tracking-wider font-semibold">
             Continue with free basic
-          </button>
-          <button 
-            onClick={onRestore}
-            className="text-[10px] opacity-40 hover:opacity-80 transition-opacity underline underline-offset-2 uppercase tracking-widest font-semibold"
-          >
-            Restore purchase
           </button>
         </p>
 

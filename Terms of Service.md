@@ -1,49 +1,80 @@
 # Terms of Service
 
-**Effective Date:** March 27, 2026
+**Effective Date:** April 9, 2026  
+**Applies to:** https://dayleaf.vercel.app
 
-Welcome to Dayleaf ("the Application"). By using Dayleaf, you agree to these Terms of Service.
+By using Dayleaf, you agree to the following terms.
+
+---
 
 ## 1. Description of Service
 
-Dayleaf is a minimalist daily planner application that allows users to track and manage their prioritized tasks on a daily basis. The service includes optional premium features such as themes and typography customization.
+Dayleaf is a minimalist daily planner designed to help users focus on tasks for a single day.
+
+The service includes optional premium features such as themes and typography customization.
+
+---
 
 ## 2. User Responsibilities
 
-You agree to use the Application only for its intended purpose. You must not:
+You agree to use the application responsibly and not to:
 
-* Attempt to interfere with or disrupt the application
-* Misuse or exploit the service in any way
+- Interfere with or disrupt the service
+- Attempt unauthorized access
+- Exploit or misuse the application
 
-## 3. Payments and Billing
+---
 
-All transactions and premium purchases are securely processed by our third-party payment provider, Razorpay.
+## 3. Payments & Billing
 
-* Dayleaf does not store or process your payment details directly
-* All payments are subject to Razorpay’s terms and policies
-* By making a purchase, you authorize Razorpay to charge your selected payment method
+Premium purchases are processed securely through Razorpay.
 
-All purchases are final and non-refundable unless required by applicable law.
+- Dayleaf does not store payment details  
+- Payments are subject to Razorpay’s terms  
+- By purchasing, you authorize the charge  
 
-## 4. Limitation of Liability
+All purchases are **non-refundable**, except where required by applicable law.
 
-The Application is provided "as is" and "as available" without warranties of any kind.
+---
 
-Because data is stored locally in your browser (localStorage), we are not responsible for:
+## 4. Data Responsibility
 
-* Loss of tasks or data
-* Browser resets or storage clearing
-* Any technical issues affecting local data
+Your task data is stored locally on your device.
 
-## 5. Changes to the Service
+We are not responsible for:
 
-We reserve the right to modify, suspend, or discontinue the Application or any features at any time without prior notice.
+- Loss of data due to browser clearing
+- Device issues or resets
+- Local storage deletion
 
-## 6. Governing Law
+---
 
-These Terms are governed by the laws of India. Any disputes arising from the use of the Application shall be subject to the jurisdiction of the courts of India.
+## 5. Service Availability
 
-## 7. Contact
+The application is provided "as is" and "as available".
 
-If you have any questions regarding these Terms, please contact us at:
-[vedaflowapp@gmail.com] 
+We do not guarantee:
+
+- Uninterrupted service  
+- Error-free performance  
+
+---
+
+## 6. Changes to Service
+
+We may modify or discontinue features at any time without prior notice.
+
+---
+
+## 7. Governing Law
+
+These terms are governed by the laws of India.
+
+Any disputes will fall under the jurisdiction of Indian courts.
+
+---
+
+## 8. Contact
+
+For any questions:  
+📧 vedaflowapp@gmail.com 

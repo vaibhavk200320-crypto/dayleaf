@@ -6,17 +6,27 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
+firebase-debug.log*
 
 # Dependencies
 node_modules
+.pnp
+.pnp.js
+
+# Coverage and Testing
+coverage
+.nyc_output
 
 # Build outputs
-dist
-dist-ssr
+build/
+dist/
+dist-ssr/
+out/
 
 # Environment files
 .env
 .env.*
+!.env.example
 *.local
 
 # Editor & OS files
@@ -29,6 +39,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Vercel deployments
+.vercel/
+
+# Firebase
+.firebase/
+firebase-export-*
 
 # Android / Capacitor (for future Play Store release)
 android/.gradle/

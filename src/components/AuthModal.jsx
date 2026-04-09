@@ -1,0 +1,79 @@
+import React, { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+
+export default function AuthModal({ isOpen, onClose }) {
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { loginWithGoogle } = useAuth();
+
+  if (!isOpen) return null;
+
+  async function handleGoogleLogin() {
+    setError('');
+    setLoading(true);
+    try {
+      await loginWithGoogle();
+      onClose();
+    } catch {
+       // if user cancelled, it might throw, just ignore or show brief error
+      setError('Google sign-in failed.');
+    }
+    setLoading(false);
+  }
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      {/* Backdrop */}
+      <div 
+        className="absolute inset-0 bg-ink opacity-40 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      
+      {/* Modal Box */}
+      <div 
+        className="relative w-full max-w-[380px] rounded-3xl p-8 shadow-2xl overflow-hidden animate-fade-in"
+        style={{ backgroundColor: 'var(--color-paper)', color: 'var(--color-ink)' }}
+      >
+        <button 
+          onClick={onClose}
+          className="absolute top-6 right-6 opacity-40 hover:opacity-100 transition-opacity"
+        >
+          ✕
+        </button>
+
+        <h2 className="text-3xl font-serif italic mb-2 mt-2">
+          Create space
+        </h2>
+        <p className="text-sm opacity-70 mb-8 leading-relaxed">
+          Sign in to secure your seamless cross-device Premium unlock.
+        </p>
+        
+        {error && (
+          <div className="mb-6 p-3 rounded-xl bg-red-50 text-red-600 text-xs text-center border border-red-100">
+            {error}
+          </div>
+        )}
+
+        <button 
+          disabled={loading}
+          onClick={handleGoogleLogin}
+          className="w-full py-4 rounded-xl text-[15px] font-medium transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center gap-3 shadow-sm border"
+          style={{ 
+            backgroundColor: 'var(--color-paper)', 
+            color: 'var(--color-ink)',
+            borderColor: 'color-mix(in srgb, var(--color-ink) 20%, transparent)'
+          }}
+        >
+          <svg className="w-5 h-5" viewBox="0 0 24 24">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            <path d="M1 1h22v22H1z" fill="none"/>
+          </svg>
+          {loading ? 'Connecting...' : 'Continue with Google'}
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -1,43 +1,87 @@
 # Privacy Policy
 
-**Effective Date:** March 27, 2026
+**Effective Date:** April 9, 2026  
+**Applies to:** https://dayleaf.vercel.app
 
-Welcome to Dayleaf. Your privacy is important to us. This Privacy Policy explains how we handle information when you use our daily planner application.
+Welcome to Dayleaf. Your privacy is fundamental to how this product is designed.
+
+---
 
 ## 1. Information We Collect
 
-Dayleaf is designed to be minimal and private.
+Dayleaf is built with a privacy-first approach.
 
-Your daily tasks and preferences are stored locally in your browser using local storage. We do not collect or store this data on our servers.
+### Task Data
+Your daily tasks and content are stored entirely on your device using local storage.
 
-If you choose to purchase premium features, our third-party payment providers (such as Razorpay or Stripe) may collect billing information (such as your name, billing address, and payment details) to process transactions securely.
+We do **not** transmit, store, or access your task data on any server.
+
+---
+
+### Account & Subscription Data
+If you choose to log in or purchase premium features, we store limited account data such as:
+
+- Email address (via authentication)
+- Premium subscription status
+
+This data is handled securely using Google Firebase authentication services.
+
+---
+
+### Payment Data
+All payments are processed securely by third-party providers such as Razorpay.
+
+- Dayleaf does **not** store or have access to your payment details
+- Payment providers may collect billing information as required
+
+---
 
 ## 2. How We Use Information
 
 We only use information to:
 
-* Process payments for premium features
-* Provide customer support
-* Improve the application experience
+- Authenticate users
+- Manage premium subscriptions
+- Process payments
+- Provide support and improve the application
 
-We do not sell, rent, or share your personal data with third parties.
+We do **not** sell, rent, or share your personal data.
+
+---
 
 ## 3. Data Storage
 
-All personal task data remains on your device. Dayleaf does not maintain a backend database for storing user content.
+- Task data → Stored locally on your device only  
+- Account data → Stored securely via Firebase  
+
+If you clear your browser data, your tasks will be permanently deleted.
+
+---
 
 ## 4. Third-Party Services
 
-Payments are handled by third-party providers. These providers operate under their own privacy policies, and we do not store or have access to your payment details.
+We use trusted third-party services:
 
-## 5. Cookies and Tracking
+- **Google Firebase** → Authentication & subscription status  
+- **Razorpay** → Payment processing  
 
-Dayleaf does not use tracking cookies or analytics tools.
+These services operate under their own privacy policies.
+
+---
+
+## 5. Cookies & Tracking
+
+Dayleaf does **not** use tracking cookies, analytics tools, or user tracking systems.
+
+---
 
 ## 6. Updates
 
-We may update this Privacy Policy from time to time. Any changes will be reflected within the application.
+We may update this Privacy Policy occasionally. Updates will be reflected within the application.
+
+---
 
 ## 7. Contact
 
-If you have any questions, please contact us at: [vedaflowapp@gmail.com] 
+For any questions, contact:  
+[vedaflowapp@gmail.com]
