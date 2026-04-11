@@ -127,7 +127,7 @@ export default function App() {
         if (!currentUser) return;
         
         try {
-          await fetch("/api/verify-payment", {
+          const res = await fetch("/api/verify-payment", {
             method: "POST",
             headers: {
               "Content-Type": "application/json"
@@ -140,6 +140,10 @@ export default function App() {
               plan: plan
             })
           });
+
+          if (!res.ok) {
+            throw new Error("Verification failed on backend");
+          }
 
           // Verification succeeded, UI responds immediately.
           // True sync will happen automatically on next reload.
