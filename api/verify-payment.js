@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps } from "firebase/app";
 import { getFirestore, doc, setDoc } from "firebase/firestore";
 
 // Firebase config (Synchronized with frontend firebase.js)
@@ -9,8 +9,19 @@ const firebaseConfig = {
   projectId: process.env.VITE_FIREBASE_PROJECT_ID,
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+// Defensive Initialization
+function getDB() {
+  if (!process.env.VITE_FIREBASE_API_KEY) {
+    throw new Error("Missing VITE_FIREBASE_API_KEY in environment variables");
+  }
+  let app;
+  if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+  } else {
+    app = getApps()[0];
+  }
+  return getFirestore(app);
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -25,16 +36,27 @@ export default async function handler(req, res) {
     plan
   } = req.body;
 
+  console.log(`Processing verification for UID: ${uid}, Payment: ${payment_id}`);
+
   if (!payment_id || !uid) {
-    return res.status(400).json({ success: false, error: "Missing fields" });
+    return res.status(400).json({ success: false, error: "Missing payment_id or uid" });
   }
 
   try {
-    // If tracking via signature (with backend order generation)
+    const db = getDB();
+
+    // Verification Logic
     if (order_id && signature) {
+      console.log("Verifying signature...");
       const body = order_id + "|" + payment_id;
+      const secret = process.env.RAZORPAY_SECRET;
+      
+      if (!secret) {
+        throw new Error("RAZORPAY_SECRET is missing on the server");
+      }
+
       const expectedSignature = crypto
-        .createHmac("sha256", process.env.RAZORPAY_SECRET || "")
+        .createHmac("sha256", secret)
         .update(body)
         .digest("hex");
 
@@ -42,28 +64,32 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, error: "Invalid signature" });
       }
     } else {
-      // Simplified frontend-only flow without orders - fallback to fetching payment status directly
-      const key = process.env.VITE_RAZORPAY_KEY || process.env.RAZORPAY_KEY_ID;
+      // Fallback: Fetch payment from Razorpay API
+      console.log("Verifying via Razorpay API fetch...");
+      const key = process.env.VITE_RAZORPAY_KEY;
       const secret = process.env.RAZORPAY_SECRET;
       
-      if (key && secret) {
-        const auth = Buffer.from(`${key}:${secret}`).toString("base64");
-        const rzpRes = await fetch(`https://api.razorpay.com/v1/payments/${payment_id}`, {
-          headers: { Authorization: `Basic ${auth}` }
-        });
-        
-        if (!rzpRes.ok) {
-           return res.status(400).json({ success: false, error: "Payment verification failed" });
-        }
-        
-        const data = await rzpRes.json();
-        if (data.status !== "authorized" && data.status !== "captured") {
-           return res.status(400).json({ success: false, error: "Payment not captured" });
-        }
+      if (!key || !secret) {
+        throw new Error(`Missing Razorpay credentials (Key: ${key ? "YES" : "NO"}, Secret: ${secret ? "YES" : "NO"})`);
+      }
+
+      const auth = Buffer.from(`${key}:${secret}`).toString("base64");
+      const rzpRes = await fetch(`https://api.razorpay.com/v1/payments/${payment_id}`, {
+        headers: { Authorization: `Basic ${auth}` }
+      });
+      
+      if (!rzpRes.ok) {
+        const errorData = await rzpRes.json().catch(() => ({}));
+        throw new Error(`Razorpay API Error: ${rzpRes.status} - ${errorData.error?.description || "Unknown error"}`);
+      }
+      
+      const data = await rzpRes.json();
+      if (data.status !== "authorized" && data.status !== "captured") {
+        return res.status(400).json({ success: false, error: `Payment status is ${data.status}, expected authorized or captured` });
       }
     }
 
-    // Determine expiry duration (30 days or 365 days)
+    // Success: Update Firestore
     const durationDays = plan === "yearly" ? 365 : 30;
     const expiryTime = Date.now() + durationDays * 24 * 60 * 60 * 1000;
 
@@ -72,9 +98,14 @@ export default async function handler(req, res) {
       premiumExpiry: expiryTime,
     }, { merge: true });
 
+    console.log(`Success: Premium activated for ${uid}`);
     return res.status(200).json({ success: true });
   } catch (err) {
-    console.error("Verification Error:", err);
-    return res.status(500).json({ success: false, error: "Internal server error" });
+    console.error("Verification Error:", err.message);
+    return res.status(500).json({ 
+      success: false, 
+      error: `Server Error: ${err.message}`,
+      details: "Please ensure environment variables are correctly set in Vercel."
+    });
   }
 }
