@@ -11,12 +11,16 @@ export default function AuthModal({ isOpen, onClose }) {
   async function handleGoogleLogin() {
     setError('');
     setLoading(true);
+    // DEBUG: Check if Firebase API Key is loaded (masked)
+    const key = import.meta.env.VITE_FIREBASE_API_KEY;
+    console.log("Firebase Key Loaded:", key ? "YES" : "NO");
+
     try {
       await loginWithGoogle();
       onClose();
-    } catch {
-       // if user cancelled, it might throw, just ignore or show brief error
-      setError('Google sign-in failed.');
+    } catch (err) {
+      console.error("Firebase Login Error:", err);
+      setError(`Sign-in failed: ${err.message || 'Check console for details'}`);
     }
     setLoading(false);
   }

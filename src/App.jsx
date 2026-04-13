@@ -124,8 +124,11 @@ export default function App() {
       description: "Premium Access",
 
       handler: async function (response) {
-        if (!currentUser) return;
-        
+        if (!currentUser) {
+          alert("Session lost. Please sign in again.");
+          return;
+        }
+
         try {
           const res = await fetch("/api/verify-payment", {
             method: "POST",
@@ -141,18 +144,20 @@ export default function App() {
             })
           });
 
-          if (!res.ok) {
-            throw new Error("Verification failed on backend");
+          const data = await res.json().catch(() => ({ success: false, error: "Malformed server response" }));
+
+          if (!res.ok || !data.success) {
+            console.error("Verification error:", data.error);
+            throw new Error(data.error || "Verification failed on backend");
           }
 
           // Verification succeeded, UI responds immediately.
-          // True sync will happen automatically on next reload.
           setIsPremium(true)
           setShowUpgradeModal(false)
-          alert("Premium unlocked ✨")
+          alert("Premium unlocked ✨ Your subscription is active.")
         } catch (err) {
-          console.error("Failed to verify premium payment", err);
-          alert("Payment verification failed. Please contact support.")
+          console.error("Failed to verify premium payment:", err);
+          alert(`Activation issue: ${err.message}. If payment was successful, please refresh or contact support.`);
         }
       }
     }

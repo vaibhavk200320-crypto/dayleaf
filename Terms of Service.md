@@ -77,4 +77,5 @@ Any disputes will fall under the jurisdiction of Indian courts.
 ## 8. Contact
 
 For any questions:  
-📧 vedaflowapp@gmail.com 
+
+📧 [vedaflowapp@gmail.com]

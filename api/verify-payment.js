@@ -1,8 +1,8 @@
 import crypto from "crypto";
 import { initializeApp } from "firebase/app";
-import { getFirestore, doc, updateDoc } from "firebase/firestore";
+import { getFirestore, doc, setDoc } from "firebase/firestore";
 
-// Firebase config (same as frontend)
+// Firebase config (Synchronized with frontend firebase.js)
 const firebaseConfig = {
   apiKey: process.env.VITE_FIREBASE_API_KEY,
   authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -67,10 +67,10 @@ export default async function handler(req, res) {
     const durationDays = plan === "yearly" ? 365 : 30;
     const expiryTime = Date.now() + durationDays * 24 * 60 * 60 * 1000;
 
-    await updateDoc(doc(db, "users", uid), {
+    await setDoc(doc(db, "users", uid), {
       premium: true,
       premiumExpiry: expiryTime,
-    });
+    }, { merge: true });
 
     return res.status(200).json({ success: true });
   } catch (err) {
