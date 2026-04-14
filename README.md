@@ -69,7 +69,7 @@ Dayleaf is designed to feel like paper — calm, intentional, and distraction-fr
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/dayleaf.git
+git clone https://github.com/VaibhAv-K20/dayleaf.git
 
 # Install dependencies
 npm install
