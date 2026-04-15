@@ -231,20 +231,76 @@ export default function Sidebar({ isOpen, onClose, themes, activeTheme, setActiv
           )}
 
           {view === 'privacy' && (
-            <div className="animate-fade-in relative z-10">
+            <div className="animate-fade-in relative z-10 flex flex-col">
               <button onClick={() => setView('main')} className="text-[10px] uppercase tracking-widest font-bold opacity-50 mb-6 hover:opacity-100 transition-opacity inline-flex items-center gap-2 px-2" style={{ color: 'var(--color-ink)' }}>
                 <span>←</span> Back
               </button>
-              <MarkdownBlock text={privacyText} />
+              <MarkdownBlock text={privacyText.split('## 4.')[0]} />
+
+              <div className="mt-2 mb-8 animate-fade-in" style={{ animationDelay: '200ms' }}>
+                <a 
+                  href="https://docs.google.com/document/d/179W7T1OHNPdVKe3gOdyg1tE9y78gpG_FlORBY_FA6Vo/edit?usp=sharing" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="group block w-full p-6 rounded-2xl transition-all duration-500 hover:shadow-xl active:scale-[0.98]"
+                  style={{ 
+                    backgroundColor: 'color-mix(in srgb, var(--color-ink) 5%, transparent)',
+                    border: '1px dashed color-mix(in srgb, var(--color-ink) 20%, transparent)',
+                    backdropFilter: 'blur(8px)'
+                  }}
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="text-[9px] uppercase tracking-[0.3em] font-bold opacity-40">Privacy Commitment</span>
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center bg-ink/5 group-hover:bg-ink/10 transition-colors">
+                      <span className="text-lg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300">↗</span>
+                    </div>
+                  </div>
+                  <h3 className="text-xl font-serif italic mb-2 tracking-tight">Full Privacy Policy</h3>
+                  <p className="text-xs opacity-50 leading-relaxed font-medium">Read our complete privacy practices, including detailed information on third-party services and your data rights.</p>
+                  <div className="mt-4 flex items-center gap-2 opacity-30 group-hover:opacity-60 transition-opacity">
+                    <div className="h-[1px] flex-1 bg-current" />
+                    <span className="text-[9px] uppercase tracking-[0.1em] font-bold">docs.google.com</span>
+                    <div className="h-[1px] flex-1 bg-current" />
+                  </div>
+                </a>
+              </div>
             </div>
           )}
 
           {view === 'terms' && (
-            <div className="animate-fade-in relative z-10">
+            <div className="animate-fade-in relative z-10 flex flex-col">
               <button onClick={() => setView('main')} className="text-[10px] uppercase tracking-widest font-bold opacity-50 mb-6 hover:opacity-100 transition-opacity inline-flex items-center gap-2 px-2" style={{ color: 'var(--color-ink)' }}>
                 <span>←</span> Back
               </button>
-              <MarkdownBlock text={termsText} />
+              <MarkdownBlock text={termsText.split('## 4.')[0]} />
+              
+              <div className="mt-2 mb-8 animate-fade-in" style={{ animationDelay: '200ms' }}>
+                <a 
+                  href="https://docs.google.com/document/d/1-sN7RVOIMhsBmdsXFMuqkaWMHKPF3GcMFTHzi4Ga9Pw/edit?usp=sharing" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="group block w-full p-6 rounded-2xl transition-all duration-500 hover:shadow-xl active:scale-[0.98]"
+                  style={{ 
+                    backgroundColor: 'color-mix(in srgb, var(--color-ink) 5%, transparent)',
+                    border: '1px dashed color-mix(in srgb, var(--color-ink) 20%, transparent)',
+                    backdropFilter: 'blur(8px)'
+                  }}
+                >
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="text-[9px] uppercase tracking-[0.3em] font-bold opacity-40">Full Legal Document</span>
+                    <div className="w-8 h-8 rounded-full flex items-center justify-center bg-ink/5 group-hover:bg-ink/10 transition-colors">
+                      <span className="text-lg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300">↗</span>
+                    </div>
+                  </div>
+                  <h3 className="text-xl font-serif italic mb-2 tracking-tight">Read Full Terms</h3>
+                  <p className="text-xs opacity-50 leading-relaxed font-medium">To read the complete Terms of Service, including data responsibility and governing law, please check the official document here.</p>
+                  <div className="mt-4 flex items-center gap-2 opacity-30 group-hover:opacity-60 transition-opacity">
+                    <div className="h-[1px] flex-1 bg-current" />
+                    <span className="text-[9px] uppercase tracking-[0.1em] font-bold">docs.google.com</span>
+                    <div className="h-[1px] flex-1 bg-current" />
+                  </div>
+                </a>
+              </div>
             </div>
           )}
         </div>
